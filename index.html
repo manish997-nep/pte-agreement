@@ -378,15 +378,19 @@
     const d=data();
     const safe=s=>s.replace(/[^\w\-]+/g,"_").replace(/_+/g,"_").replace(/^_|_$/g,"");
     const filename=`Acknowledgement_Receipt_PTE_${safe(d.studentName)}_${d.payDate}.pdf`;
+    // html2canvas offsets the capture by the page's scroll position, so capture from the top and restore afterwards
+    const keepX=window.scrollX, keepY=window.scrollY;
+    window.scrollTo(0,0);
     try{
       await html2pdf().set({
         margin:0, filename,
         image:{type:"jpeg",quality:0.98},
-        html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0},
         jsPDF:{unit:"px",format:[794,1120],orientation:"portrait",hotfixes:["px_scaling"]}
       }).from(clone).save();
       toast("PDF downloaded: "+filename);
     }catch(err){ console.error(err); toast("Couldn't create the PDF. Try again or use Ctrl+P."); }
+    window.scrollTo(keepX,keepY);
     stage.innerHTML=""; btn.disabled=false; btn.textContent="Download PDF";
   });
 
