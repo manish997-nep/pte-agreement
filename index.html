@@ -379,8 +379,10 @@
     const safe=s=>s.replace(/[^\w\-]+/g,"_").replace(/_+/g,"_").replace(/^_|_$/g,"");
     const filename=`Acknowledgement_Receipt_PTE_${safe(d.studentName)}_${d.payDate}.pdf`;
     // html2canvas offsets the capture by the page's scroll position, so capture from the top and restore afterwards
-    const keepX=window.scrollX, keepY=window.scrollY;
+    // and the page scrollbar shifts it sideways, so hide the scrollbar while capturing
+    const keepX=window.scrollX, keepY=window.scrollY, keepOverflow=document.documentElement.style.overflow;
     window.scrollTo(0,0);
+    document.documentElement.style.overflow="hidden";
     try{
       await html2pdf().set({
         margin:0, filename,
@@ -390,6 +392,7 @@
       }).from(clone).save();
       toast("PDF downloaded: "+filename);
     }catch(err){ console.error(err); toast("Couldn't create the PDF. Try again or use Ctrl+P."); }
+    document.documentElement.style.overflow=keepOverflow;
     window.scrollTo(keepX,keepY);
     stage.innerHTML=""; btn.disabled=false; btn.textContent="Download PDF";
   });
